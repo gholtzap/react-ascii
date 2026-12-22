@@ -129,6 +129,14 @@ function parseUnitValue(value: string) {
   return null;
 }
 
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+
+// Date.parse also accepts names such as "us-east-1", so only written dates are parsed.
+const WRITTEN_DATE = new RegExp(
+  `^(?:\\d{4}[-/]\\d{1,2}(?:[-/]\\d{1,2})?(?:[t ].*)?|\\d{1,2}[-/]\\d{1,2}[-/]\\d{4}(?:,? .*)?|(?:[a-z]{3,9},? )?(?:${MONTH} \\d{1,2},?|\\d{1,2} ${MONTH},?|${MONTH}) \\d{4}(?:,? .*)?)$`,
+  "i"
+);
+
 function normalizeSortValue(value: unknown) {
   if (typeof value === "number") return { type: "number" as const, value };
   if (value instanceof Date) return { type: "number" as const, value: value.getTime() };
@@ -158,7 +166,7 @@ function normalizeSortValue(value: unknown) {
     return { type: "number" as const, value: unitValue };
   }
 
-  const date = Date.parse(trimmed);
+  const date = WRITTEN_DATE.test(trimmed) ? Date.parse(trimmed) : NaN;
 
   if (!Number.isNaN(date)) {
     return { type: "number" as const, value: date };

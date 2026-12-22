@@ -163,30 +163,27 @@ export function AsciiCombobox({
       {open && filtered.length > 0 && (
         <div id={listboxId} className="ascii-combobox-dropdown" role="listbox">
           {b.tl + repeatChar(b.h, inner) + b.tr}
-          {"\n"}
           {filtered.map((option, index) => {
             const marker = option.value === value ? ">" : " ";
             const isActive = index === activeIndex;
             const line = b.v + pad(`${marker} ${option.label}`, inner) + b.v;
 
             return (
-              <React.Fragment key={option.value}>
-                <div
-                  id={`${listboxId}-${index}`}
-                  className={`ascii-combobox-option${isActive ? " ascii-combobox-option-active" : ""}`}
-                  role="option"
-                  aria-selected={option.value === value}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => {
-                    onChange?.(option.value);
-                    setQuery("");
-                    setOpen(false);
-                  }}
-                >
-                  {line}
-                </div>
-                {"\n"}
-              </React.Fragment>
+              <div
+                key={option.value}
+                id={`${listboxId}-${index}`}
+                className={`ascii-combobox-option${isActive ? " ascii-combobox-option-active" : ""}`}
+                role="option"
+                aria-selected={option.value === value}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => {
+                  onChange?.(option.value);
+                  setQuery("");
+                  setOpen(false);
+                }}
+              >
+                {line}
+              </div>
             );
           })}
           {b.bl + repeatChar(b.h, inner) + b.br}
