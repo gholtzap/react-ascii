@@ -1,5 +1,5 @@
 import React from "react";
-import { borders, repeatChar, pad, type BorderStyle } from "../chars";
+import { borders, repeatChar, pad, wrapText, type BorderStyle } from "../chars";
 import { useBorderDrawIn } from "../internal/useBorderDrawIn";
 
 export interface AsciiBoxProps {
@@ -119,23 +119,4 @@ export function AsciiBox({
       <span>{bottomLine}</span>
     </div>
   );
-}
-
-function wrapText(text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
-  for (const raw of text.split("\n")) {
-    if (raw.length <= maxWidth) {
-      lines.push(raw);
-      continue;
-    }
-    let remaining = raw;
-    while (remaining.length > maxWidth) {
-      let breakAt = remaining.lastIndexOf(" ", maxWidth);
-      if (breakAt <= 0) breakAt = maxWidth;
-      lines.push(remaining.slice(0, breakAt));
-      remaining = remaining.slice(breakAt).replace(/^ /, "");
-    }
-    if (remaining) lines.push(remaining);
-  }
-  return lines.length > 0 ? lines : [""];
 }

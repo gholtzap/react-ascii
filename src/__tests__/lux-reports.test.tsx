@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
+import { AsciiAlert } from "../components/AsciiAlert";
 import { AsciiCalendar } from "../components/AsciiCalendar";
 import { AsciiDatePicker } from "../components/AsciiDatePicker";
 import { AsciiInputOTP } from "../components/AsciiInputOTP";
@@ -115,4 +116,21 @@ test("an open menu has no blank rows", async () => {
   await userEvent.click(screen.getByRole("button", { name: "File" }));
   for (const item of screen.getAllByRole("menuitem"))
     expect(item.nextSibling?.textContent?.startsWith("\n")).not.toBe(true);
+});
+
+describe("AsciiAlert", () => {
+  const message = "Disk usage on db-01 reached 91 percent, expand the volume before writes stop";
+
+  test("wraps a long message inside the box instead of dropping its end", () => {
+    render(<AsciiAlert variant="warning" width={52}>{message}</AsciiAlert>);
+    const lines = screen.getByRole("alert").textContent!.split("\n");
+    expect(lines).toHaveLength(4);
+    expect(new Set(lines.map((line) => line.length))).toEqual(new Set([52]));
+    expect(lines.slice(1, -1).map((line) => line.slice(6, -1).trim()).join(" ")).toBe(message);
+  });
+
+  test("keeps a short message on one line", () => {
+    render(<AsciiAlert width={20}>Saved</AsciiAlert>);
+    expect(screen.getByRole("status").textContent!.split("\n")[1]).toBe("│ [i] Saved        │");
+  });
 });

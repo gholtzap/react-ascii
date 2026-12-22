@@ -282,18 +282,7 @@ function Dashboard() {
   const [endpointPage, setEndpointPage] = useState(1);
   const sonner = useAsciiSonner();
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setCmdPaletteOpen(true);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
-
-  const currentServices = DASHBOARD_ENV_SERVICES[envSelect].filter((service) => !searchVal || service.name.includes(searchVal));
+  const currentServices = DASHBOARD_ENV_SERVICES[envSelect].filter((service) => service.name.toLowerCase().includes(searchVal.trim().toLowerCase()));
   const stats = DASHBOARD_ENV_STATS[envSelect];
   const totalEndpointPages = Math.ceil(DASHBOARD_ENDPOINTS.length / DASHBOARD_ENDPOINTS_PER_PAGE);
   const pagedEndpoints = DASHBOARD_ENDPOINTS.slice((endpointPage - 1) * DASHBOARD_ENDPOINTS_PER_PAGE, endpointPage * DASHBOARD_ENDPOINTS_PER_PAGE);
@@ -303,6 +292,22 @@ function Dashboard() {
     setDeployResetToken((current) => current + 1);
     sonner.toast(message, variant);
   };
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCmdPaletteOpen(true);
+        return;
+      }
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing || deployOpen || cmdPaletteOpen) return;
+      if (e.key.toLowerCase() === "d") openDeployModal();
+      if (e.key.toLowerCase() === "r") queueRollback("Rolling back...");
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  });
 
   return (
     <div className="dashboard">
@@ -461,6 +466,7 @@ function Dashboard() {
               columns={DASHBOARD_SERVICE_COLUMNS}
               data={currentServices}
             />
+            {currentServices.length === 0 && <p>No services match</p>}
           </div>
           <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
             <span className="green"><AsciiTag>microservice</AsciiTag></span>
@@ -675,9 +681,8 @@ LOG_LEVEL=info`,
       <div className="dash-kbd-hints">
         <span className="dim">Shortcuts:</span>
         <span><AsciiKbd keys={["⌘", "K"]} /> command palette</span>
-        <span><AsciiKbd keys={["R"]} /> refresh</span>
-        <span><AsciiKbd keys={["D"]} /> deploy</span>
-        <span><AsciiKbd keys={["?"]} /> help</span>
+        <span><AsciiKbd keys={["D"]} /> new deployment</span>
+        <span><AsciiKbd keys={["R"]} /> rollback</span>
       </div>
 
       <AsciiModal
