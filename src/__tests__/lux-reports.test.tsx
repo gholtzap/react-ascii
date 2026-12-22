@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { AsciiAlert } from "../components/AsciiAlert";
 import { AsciiCalendar } from "../components/AsciiCalendar";
+import { AsciiCombobox } from "../components/AsciiCombobox";
+import { AsciiDataTable } from "../components/AsciiDataTable";
 import { AsciiDatePicker } from "../components/AsciiDatePicker";
 import { AsciiInputOTP } from "../components/AsciiInputOTP";
 import { AsciiMenubar } from "../components/AsciiMenubar";
@@ -133,4 +135,43 @@ describe("AsciiAlert", () => {
     render(<AsciiAlert width={20}>Saved</AsciiAlert>);
     expect(screen.getByRole("status").textContent!.split("\n")[1]).toBe("│ [i] Saved        │");
   });
+});
+
+describe("AsciiDataTable sorting", () => {
+  const sorted = (values: string[]) => {
+    const { container, unmount } = render(
+      <AsciiDataTable
+        columns={[{ key: "value", header: "VALUE", width: 24, sortable: true }]}
+        data={values.map((value) => ({ id: value, value }))}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /sort by value/i }));
+    const text = container.textContent ?? "";
+    const order = [...values].sort((a, b) => text.indexOf(a) - text.indexOf(b));
+    unmount();
+    return order;
+  };
+
+  test("names that end in numbers sort as text", () => {
+    expect(sorted(["us-east-1", "eu-west-1", "us-west-2", "ap-southeast"])).toEqual(
+      ["ap-southeast", "eu-west-1", "us-east-1", "us-west-2"]
+    );
+    expect(sorted(["web-02", "node-12", "db-01"])).toEqual(["db-01", "node-12", "web-02"]);
+  });
+
+  test("written dates still sort by time", () => {
+    expect(sorted(["2026-10-02", "2025-12-31T10:00:00Z"])).toEqual(["2025-12-31T10:00:00Z", "2026-10-02"]);
+    expect(sorted(["Apr 2, 2026", "Jan 5, 2026", "Dec 1, 2025"])).toEqual(["Dec 1, 2025", "Jan 5, 2026", "Apr 2, 2026"]);
+    expect(sorted(["2 April 2026", "15 January 2026"])).toEqual(["15 January 2026", "2 April 2026"]);
+    expect(sorted(["2/1/2026", "12/1/2025"])).toEqual(["12/1/2025", "2/1/2026"]);
+  });
+});
+
+test("AsciiCombobox lists its options on consecutive lines", async () => {
+  render(<AsciiCombobox options={[{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]} />);
+  await userEvent.click(screen.getByRole("combobox"));
+  const list = screen.getByRole("listbox");
+  const between = Array.from(list.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent === "\n");
+  expect(screen.getAllByRole("option")).toHaveLength(2);
+  expect(between).toHaveLength(0);
 });
