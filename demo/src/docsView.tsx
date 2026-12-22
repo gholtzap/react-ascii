@@ -71,8 +71,12 @@ const playgroundDensityOptions = [
   { key: "roomy", label: "roomy" },
 ];
 
-function literal(value: string) {
-  return JSON.stringify(value);
+function jsxAttribute(value: string) {
+  return /["\\&]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
+}
+
+function jsxText(value: string) {
+  return /[{}<>&]/.test(value) || value !== value.trim() ? `{${JSON.stringify(value)}}` : value;
 }
 
 function LivePlayground({ componentName }: { componentName: string }) {
@@ -95,14 +99,14 @@ function LivePlayground({ componentName }: { componentName: string }) {
 
   const generatedCode = useMemo(() => {
     if (componentName === "AsciiButton") {
-      return `<AsciiButton label=${literal(buttonLabel)} border=${literal(buttonBorder)}${buttonAnimate ? " animate" : ""} />`;
+      return `<AsciiButton label=${jsxAttribute(buttonLabel)} border=${jsxAttribute(buttonBorder)}${buttonAnimate ? " animate" : ""} />`;
     }
 
     if (componentName === "AsciiInput") {
       return `<AsciiInput
-  label=${literal(inputLabel)}
+  label=${jsxAttribute(inputLabel)}
   width={${inputWidth}}
-  placeholder=${literal(inputPlaceholder)}
+  placeholder=${jsxAttribute(inputPlaceholder)}
   value={value}
   onChange={(event) => setValue(event.target.value)}
 />`;
@@ -113,13 +117,13 @@ function LivePlayground({ componentName }: { componentName: string }) {
     }
 
     if (componentName === "AsciiAlert") {
-      return `<AsciiAlert variant=${literal(alertVariant)} width={52}>
-  ${alertMessage}
+      return `<AsciiAlert variant=${jsxAttribute(alertVariant)} width={52}>
+  ${jsxText(alertMessage)}
 </AsciiAlert>`;
     }
 
     if (componentName === "AsciiBadge") {
-      return `<AsciiBadge>${badgeLabel}</AsciiBadge>`;
+      return `<AsciiBadge>${jsxText(badgeLabel)}</AsciiBadge>`;
     }
 
     return `import { ${componentName} } from "ascii-lib";
