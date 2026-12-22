@@ -2058,6 +2058,10 @@ export function IndexView() {
       groupedCategories: [...groups.entries()].sort(([left], [right]) => left.localeCompare(right)),
     };
   }, [deferredSearch]);
+  const alphabetical = useMemo(
+    () => [...filtered].sort((left, right) => left.name.localeCompare(right.name)),
+    [filtered]
+  );
   const isStale = search !== deferredSearch;
 
   return (
@@ -2093,7 +2097,7 @@ export function IndexView() {
             { key: "name", header: "COMPONENT", width: 30 },
             { key: "category", header: "CATEGORY", width: 16 },
           ]}
-          data={filtered}
+          data={alphabetical}
         />
       </div>
     </div>

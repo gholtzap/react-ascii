@@ -1,5 +1,5 @@
 import React from "react";
-import { borders, repeatChar, pad, type BorderStyle } from "../chars";
+import { borders, repeatChar, pad, truncate, type BorderStyle } from "../chars";
 
 export interface AsciiTableColumn {
   key: string;
@@ -47,7 +47,7 @@ export function AsciiTable<T extends object>({
     return (
       b.v +
       cells
-        .map((cell, i) => pad(` ${cell}`, cols[i].width - 1, cols[i].align) + " ")
+        .map((cell, i) => pad(` ${truncate(cell, cols[i].width - 2)}`, cols[i].width - 1, cols[i].align) + " ")
         .join(b.v) +
       b.v
     );

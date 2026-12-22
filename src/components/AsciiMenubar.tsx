@@ -219,7 +219,6 @@ export function AsciiMenubar({
                   >
                     {line}
                   </div>
-                  {"\n"}
                 </React.Fragment>
               );
             })}

@@ -130,7 +130,7 @@ const DASHBOARD_ENV_OPTIONS = [
 
 const DASHBOARD_SERVICE_COLUMNS = [
   { key: "name", header: "SERVICE", width: 16 },
-  { key: "status", header: "STATUS", width: 10 },
+  { key: "status", header: "STATUS", width: 12 },
   { key: "cpu", header: "CPU", width: 7, align: "right" as const },
   { key: "mem", header: "MEM", width: 7, align: "right" as const },
   { key: "pods", header: "PODS", width: 6, align: "right" as const },

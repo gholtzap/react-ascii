@@ -312,10 +312,6 @@ h2.section-title {
   border: 0;
 }
 
-.ascii-select-dropdown {
-  background: var(--ascii-bg);
-}
-
 .divider-full {
   color: var(--ascii-border);
   margin: 2rem 0;
