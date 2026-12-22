@@ -41,7 +41,10 @@ export function AsciiDatePicker({
   const totalDays = daysInMonth(viewYear, viewMonth);
   const startDay = firstDayOfMonth(viewYear, viewMonth);
 
-  const dayHeaderRow = " " + DAY_HEADERS.split(" ").map((d) => pad(d, 3, "center")).join(" ");
+  const spacedWidth = 1 + 7 * 3 + 6;
+  const gap = inner >= spacedWidth ? " " : "";
+  const gridWidth = 1 + 7 * 3 + 6 * gap.length;
+  const dayHeaderRow = " " + DAY_HEADERS.split(" ").map((d) => ` ${d}`).join(gap);
 
   const weekCount = Math.ceil((totalDays + startDay) / 7);
 
@@ -108,9 +111,9 @@ export function AsciiDatePicker({
               );
               cellDay++;
             }
-            if (dow < 6) weekCells.push(" ");
+            if (dow < 6) weekCells.push(gap);
           }
-          weekCells.push(pad("", Math.max(0, inner - 1 - (7 * 3 + 6))));
+          weekCells.push(repeatChar(" ", Math.max(0, inner - gridWidth)));
           weekCells.push(b.v);
           return <div key={weekIdx}>{weekCells}</div>;
         })}

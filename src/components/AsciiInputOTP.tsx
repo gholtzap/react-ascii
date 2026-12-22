@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { borders, type BorderStyle } from "../chars";
 
 export interface AsciiInputOTPProps {
@@ -25,14 +25,17 @@ export function AsciiInputOTP({
   const b = borders[border];
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
-  const digits = value.padEnd(length, "").slice(0, length).split("");
+  const fromValue = (text: string) => Array.from({ length }, (_, index) => text[index] ?? "");
+  const [cells, setCells] = useState(() => fromValue(value));
+  const digits =
+    cells.length === length && cells.join("") === value.slice(0, length) ? cells : fromValue(value);
 
   const handleChange = (index: number, char: string) => {
     if (!/^[0-9a-zA-Z]?$/.test(char)) return;
     const next = [...digits];
     next[index] = char;
-    const newVal = next.join("");
-    onChange?.(newVal);
+    setCells(next);
+    onChange?.(next.join(""));
     if (char && index < length - 1) {
       inputsRef.current[index + 1]?.focus();
     }
@@ -53,6 +56,7 @@ export function AsciiInputOTP({
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
     const paste = e.clipboardData.getData("text").replace(/[^0-9a-zA-Z]/g, "").slice(0, length);
+    setCells(fromValue(paste));
     onChange?.(paste);
     const focusIdx = Math.min(paste.length, length - 1);
     inputsRef.current[focusIdx]?.focus();

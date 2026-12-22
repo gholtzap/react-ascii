@@ -49,7 +49,7 @@ export function AsciiCalendar({
       {"\n"}
       <span>{b.lm + repeatChar(b.h, inner) + b.rm}</span>
       {"\n"}
-      <span>{b.v + pad(` ${DAY_HEADERS}`, inner) + b.v}</span>
+      <span>{b.v + pad(`  ${DAY_HEADERS}`, inner) + b.v}</span>
       {"\n"}
       {weeks.map((w, wi) => (
         <React.Fragment key={wi}>

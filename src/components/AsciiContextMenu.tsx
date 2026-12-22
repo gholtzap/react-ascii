@@ -174,7 +174,6 @@ export function AsciiContextMenu({
                   >
                     {line}
                   </div>
-                  {"\n"}
                 </React.Fragment>
               );
             })}

@@ -59,6 +59,11 @@ export function pad(text: string, width: number, align: "left" | "center" | "rig
   }
 }
 
+export function truncate(text: string, width: number): string {
+  if (text.length <= width) return text;
+  return width > 0 ? text.slice(0, width - 1) + "…" : "";
+}
+
 export function repeatChar(ch: string, n: number): string {
   return ch.repeat(Math.max(0, n));
 }

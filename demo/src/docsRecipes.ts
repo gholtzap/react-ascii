@@ -18,9 +18,9 @@ export const docsRecipes: DocsRecipe[] = [
     structure: ["top command bar", "service health grid", "traffic and error panels", "event timeline", "global command launcher"],
     outcomes: ["make fleet health scannable", "keep service and event context together", "support fast operator commands"],
     actions: ["filter by environment", "open service detail", "launch global action", "copy incident context"],
-    code: `<AsciiCommandPalette open={paletteOpen} items={commands} onSelect={runCommand} />
+    code: `<AsciiCommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={commands} onSelect={runCommand} />
 <AsciiStatusGrid items={serviceHealth} columns={4} />
-<AsciiDataTable columns={serviceColumns} rows={services} selectable />
+<AsciiDataTable columns={serviceColumns} data={services} selectable />
 <AsciiTraceTimeline spans={recentSpans} />`,
   },
   {
@@ -32,8 +32,8 @@ export const docsRecipes: DocsRecipe[] = [
     outcomes: ["show active risk", "preserve operator context", "keep remediation steps explicit"],
     actions: ["acknowledge incident", "assign owner", "bookmark log evidence", "trigger rollback"],
     code: `<AsciiAlert variant="warning">Checkout latency is above SLO</AsciiAlert>
-<AsciiLogViewer entries={entries} query={query} follow />
-<AsciiRunbook steps={steps} selectedKey={activeStep} onStepSelect={setActiveStep} />`,
+<AsciiLogViewer lines={entries} query={query} follow />
+<AsciiRunbook steps={steps} activeStepKey={activeStep} onActiveStepChange={setActiveStep} />`,
   },
   {
     id: "deployment-review",
@@ -44,8 +44,8 @@ export const docsRecipes: DocsRecipe[] = [
     outcomes: ["make rollout state scannable", "separate deploy phases", "surface rollback signals"],
     actions: ["approve release", "pause rollout", "open diff", "start rollback"],
     code: `<AsciiProgress value={rolloutPercent} width={50} aria-label="Deploy progress" />
-<AsciiStepper steps={steps} activeKey={phase} onStepChange={setPhase} />
-<AsciiDataTable columns={columns} rows={services} selectable />`,
+<AsciiStepper steps={steps} current={phase} onChange={setPhase} />
+<AsciiDataTable columns={columns} data={services} selectable />`,
   },
   {
     id: "log-explorer",
@@ -57,7 +57,7 @@ export const docsRecipes: DocsRecipe[] = [
     actions: ["change log level", "toggle follow mode", "bookmark line", "copy selected range"],
     code: `<AsciiInput label="filter:" value={query} onChange={(event) => setQuery(event.target.value)} />
 <AsciiButtonGroup items={levelItems} value={level} onChange={setLevel} />
-<AsciiLogViewer entries={filteredEntries} follow={follow} selectable />`,
+<AsciiLogViewer lines={filteredEntries} follow={follow} selectable />`,
   },
   {
     id: "trace-debugger",
@@ -67,8 +67,8 @@ export const docsRecipes: DocsRecipe[] = [
     structure: ["trace search header", "span waterfall", "dependency topology", "hot path profile", "selected span inspector"],
     outcomes: ["connect latency to services", "explain request fanout", "preserve span evidence beside runtime data"],
     actions: ["jump to slow span", "filter failed edges", "compare traces", "export evidence"],
-    code: `<AsciiTraceTimeline spans={spans} selectedKey={spanKey} onSpanSelect={setSpanKey} />
-<AsciiDependencyGraph nodes={nodes} edges={edges} activeNode={serviceKey} />
+    code: `<AsciiTraceTimeline spans={spans} />
+<AsciiDependencyGraph nodes={nodes} edges={edges} />
 <AsciiFlameGraph frames={frames} title="Hot path" />
 <AsciiQueryPlan steps={planSteps} title="Query impact" />`,
   },
@@ -82,7 +82,7 @@ export const docsRecipes: DocsRecipe[] = [
     actions: ["save changes", "reset section", "confirm destructive action", "review audit log"],
     code: `<AsciiForm title="Workspace Settings" sections={sections} actions={actions} />
 <AsciiSwitch checked={ssoRequired} onChange={setSsoRequired} label="Require SSO" />
-<AsciiAlertDialog open={confirmOpen} title="Rotate keys" onConfirm={rotateKeys} />`,
+<AsciiAlertDialog open={confirmOpen} title="Rotate keys" onConfirm={rotateKeys} onCancel={() => setConfirmOpen(false)} />`,
   },
   {
     id: "command-workbench",
@@ -92,9 +92,12 @@ export const docsRecipes: DocsRecipe[] = [
     structure: ["menu bar", "file tree", "terminal session", "process monitor", "command palette"],
     outcomes: ["support repeated operator workflows", "keep controls dense", "preserve command history"],
     actions: ["run command", "open file", "kill process", "switch workspace"],
-    code: `<AsciiSplitPane left={<AsciiFileTree nodes={files} />} right={<AsciiTerminal lines={lines} />} />
+    code: `<AsciiSplitPane
+  leftPanel={{ title: "Files", content: <AsciiFileTree items={files} /> }}
+  rightPanel={{ title: "Terminal", content: <AsciiTerminal initialLines={lines} onCommand={runCommand} /> }}
+/>
 <AsciiProcessTable processes={processes} />
-<AsciiCommandPalette open={open} items={commands} onSelect={runCommand} />`,
+<AsciiCommandPalette open={open} onClose={() => setOpen(false)} items={commands} onSelect={runCommand} />`,
   },
 ];
 

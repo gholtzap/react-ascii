@@ -58,7 +58,7 @@ const catalogOverrides: Record<string, Partial<DocsComponent>> = {
       {
         title: "Service inventory",
         description: "Use pinned columns and loading states for production dashboards.",
-        code: `<AsciiDataTable columns={columns} rows={services} selectable pageSize={8} />`,
+        code: `<AsciiDataTable columns={columns} data={services} selectable pageSize={8} />`,
       },
     ],
   },
@@ -82,7 +82,7 @@ const catalogOverrides: Record<string, Partial<DocsComponent>> = {
       {
         title: "Deployment stream",
         description: "Use toolbar slots for filters, copy actions, and follow controls.",
-        code: `<AsciiLogViewer entries={entries} follow query={query} toolbar={<AsciiButton label="Copy" />} />`,
+        code: `<AsciiLogViewer lines={entries} follow query={query} toolbar={<AsciiButton label="Copy" />} />`,
       },
     ],
   },
@@ -94,7 +94,7 @@ const catalogOverrides: Record<string, Partial<DocsComponent>> = {
       {
         title: "Rollback procedure",
         description: "Make state and evidence visible before destructive operations.",
-        code: `<AsciiRunbook title="Rollback" steps={steps} selectedKey={activeStep} onStepSelect={setActiveStep} />`,
+        code: `<AsciiRunbook title="Rollback" steps={steps} activeStepKey={activeStep} onActiveStepChange={setActiveStep} />`,
       },
     ],
   },

@@ -218,7 +218,6 @@ export function AsciiDropdownMenu({
                   >
                     {line}
                   </div>
-                  {"\n"}
                 </React.Fragment>
               );
             })}

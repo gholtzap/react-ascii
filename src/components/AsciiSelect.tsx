@@ -219,7 +219,6 @@ export function AsciiSelect({
                   >
                     {line}
                   </div>
-                  {"\n"}
                 </React.Fragment>
               );
             })}

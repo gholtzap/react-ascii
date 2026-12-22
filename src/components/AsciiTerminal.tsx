@@ -23,6 +23,16 @@ export interface AsciiTerminalProps {
   style?: React.CSSProperties;
 }
 
+function linesAfter(cleared: string[], current: string[]) {
+  for (let start = 0; start < cleared.length; start += 1) {
+    const kept = cleared.length - start;
+    if (kept <= current.length && cleared.slice(start).every((line, index) => line === current[index])) {
+      return current.slice(kept);
+    }
+  }
+  return current;
+}
+
 export function AsciiTerminal({
   title = "terminal",
   prompt = "$ ",
@@ -44,6 +54,7 @@ export function AsciiTerminal({
   style,
 }: AsciiTerminalProps) {
   const [sessionLines, setSessionLines] = useState<string[]>([]);
+  const [clearedLines, setClearedLines] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -55,8 +66,8 @@ export function AsciiTerminal({
   const contentWidth = inner - 2;
   const baseLines = streamLines ?? initialLines;
   const allLines = useMemo(
-    () => [...baseLines, ...sessionLines].slice(-maxStoredLines),
-    [baseLines, maxStoredLines, sessionLines]
+    () => [...linesAfter(clearedLines, baseLines), ...sessionLines].slice(-maxStoredLines),
+    [baseLines, clearedLines, maxStoredLines, sessionLines]
   );
   const visibleLines = useMemo(() => {
     const filtered = filterQuery
@@ -82,6 +93,7 @@ export function AsciiTerminal({
 
       if (cmd === "clear") {
         setSessionLines([]);
+        setClearedLines(baseLines);
         setInput("");
         return;
       }
@@ -97,7 +109,7 @@ export function AsciiTerminal({
 
     setSessionLines((currentLines) => [...currentLines, ...newLines].slice(-maxStoredLines));
     setInput("");
-  }, [input, maxStoredLines, onCommand, prompt]);
+  }, [baseLines, input, maxStoredLines, onCommand, prompt]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

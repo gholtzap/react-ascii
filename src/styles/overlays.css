@@ -296,3 +296,20 @@
 .ascii-cmdpalette-item-recent {
   font-weight: 600;
 }
+
+/* ── Floating surfaces ───────────────────────── */
+
+.ascii-select-dropdown,
+.ascii-dropdown-menu,
+.ascii-menubar-dropdown,
+.ascii-contextmenu,
+.ascii-popover-content,
+.ascii-hovercard-content,
+.ascii-tooltip-content,
+.ascii-modal,
+.ascii-alertdialog,
+.ascii-drawer,
+.ascii-sheet,
+.ascii-cmdpalette {
+  background: var(--ascii-bg, transparent);
+}
