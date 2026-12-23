@@ -67,7 +67,9 @@ export function AsciiGauge({
   lines.push(b.v + " " + needleLine + " " + b.v);
 
   if (showValue) {
-    const valStr = `${Math.round(displayValue)}`;
+    // Keep the value's own decimals, up to two, so the text does not jump while it animates.
+    const decimals = String(Number(value.toFixed(2))).split(".")[1]?.length ?? 0;
+    const valStr = displayValue.toFixed(decimals);
     const minStr = String(min);
     const maxStr = String(max);
     const scaleRow = ` ${minStr}${" ".repeat(Math.max(0, arcWidth - minStr.length - maxStr.length))}${maxStr} `;

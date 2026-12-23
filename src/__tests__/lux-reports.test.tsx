@@ -10,6 +10,7 @@ import { AsciiContextMenu } from "../components/AsciiContextMenu";
 import { AsciiDataTable } from "../components/AsciiDataTable";
 import { AsciiDatePicker } from "../components/AsciiDatePicker";
 import { AsciiDropdownMenu } from "../components/AsciiDropdownMenu";
+import { AsciiGauge } from "../components/AsciiGauge";
 import { AsciiInputOTP } from "../components/AsciiInputOTP";
 import { AsciiMenubar } from "../components/AsciiMenubar";
 import { AsciiSelect } from "../components/AsciiSelect";
@@ -253,4 +254,11 @@ test("AsciiSelect draws its three lines at the same width", async () => {
   expect(widths()).toEqual([24, 24, 24]);
   await userEvent.click(screen.getByRole("button"));
   expect(widths()).toEqual([24, 24, 24]);
+});
+
+test.each([[2.1, "2.1"], [67, "67"], [0.1 + 0.2, "0.3"], [99.999, "100"], [-1.25, "-1.25"], [1e-7, "0"]])("AsciiGauge shows %s as %s", (value, shown) => {
+  render(<AsciiGauge value={value} min={-2} max={100} width={30} />);
+  const lines = screen.getByRole("meter").textContent!.split("\n");
+  expect(lines[lines.length - 2].slice(1, -1).trim()).toBe(shown);
+  expect(new Set(lines.map((line) => line.length))).toEqual(new Set([30]));
 });

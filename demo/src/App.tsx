@@ -426,7 +426,7 @@ function Dashboard() {
           <AsciiStat label="Avg Latency" value={stats.latency} trend={stats.latTrend} trendLabel="from last hour" width={28} sparkline={viewMode === "expanded" ? [48, 45, 42, 38, 35, 36, 34, 33, 35, 34, 33, 34] : undefined} />
         </div>
         <div className="green">
-          <AsciiStat label="Error Rate" value={stats.errorRate} trend={stats.errTrend} trendLabel="stable" width={28} sparkline={viewMode === "expanded" ? [2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 2, 2] : undefined} />
+          <AsciiStat label="Error Rate" value={stats.errorRate} trend={stats.errTrend} trendLabel={stats.errTrend === 0 ? "stable" : "from last hour"} width={28} sparkline={viewMode === "expanded" ? [2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 2, 2] : undefined} />
         </div>
         <div className="accent2">
           <AsciiStat label="Active Users" value={stats.users} trend={stats.userTrend} trendLabel="from yesterday" width={28} sparkline={viewMode === "expanded" ? [20, 22, 24, 25, 28, 30, 29, 31, 32, 30, 33, 33] : undefined} />
