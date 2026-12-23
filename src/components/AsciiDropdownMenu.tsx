@@ -76,7 +76,7 @@ export function AsciiDropdownMenu({
 
   useEffect(() => {
     if (open) reset(0);
-  }, [open, reset]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

@@ -28,6 +28,11 @@ export function useAsciiOverlay({
 }: UseAsciiOverlayOptions) {
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const previousOverflowRef = useRef<string | null>(null);
+  // A new onClose function must not move focus out of the open overlay.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const focusInitial = useCallback(() => {
     const explicitInitial = initialFocusRef?.current;
@@ -66,7 +71,7 @@ export function useAsciiOverlay({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -112,5 +117,5 @@ export function useAsciiOverlay({
       previousFocusRef.current?.focus();
       previousFocusRef.current = null;
     };
-  }, [contentRef, focusInitial, lockScroll, onClose, open, trapFocus]);
+  }, [contentRef, focusInitial, lockScroll, open, trapFocus]);
 }

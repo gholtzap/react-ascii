@@ -878,7 +878,7 @@ image: app:v2.4.1`}
           </div>
           <div className="demo-row" style={{ gap: "0.5rem" }}>
             <AsciiButton label="Prev" border="single" onClick={() => setStepperIdx((i) => Math.max(0, i - 1))} />
-            <AsciiButton label="Next" border="single" onClick={() => setStepperIdx((i) => Math.min(3, i + 1))} />
+            <AsciiButton label="Next" border="single" onClick={() => setStepperIdx((i) => Math.min(2, i + 1))} />
           </div>
         </div>
       </div>

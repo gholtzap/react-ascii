@@ -1,14 +1,18 @@
 import React, { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { AsciiAlert } from "../components/AsciiAlert";
 import { AsciiCalendar } from "../components/AsciiCalendar";
 import { AsciiCombobox } from "../components/AsciiCombobox";
+import { AsciiCommandPalette } from "../components/AsciiCommandPalette";
+import { AsciiContextMenu } from "../components/AsciiContextMenu";
 import { AsciiDataTable } from "../components/AsciiDataTable";
 import { AsciiDatePicker } from "../components/AsciiDatePicker";
+import { AsciiDropdownMenu } from "../components/AsciiDropdownMenu";
 import { AsciiInputOTP } from "../components/AsciiInputOTP";
 import { AsciiMenubar } from "../components/AsciiMenubar";
+import { AsciiSelect } from "../components/AsciiSelect";
 import { AsciiTable } from "../components/AsciiTable";
 import { AsciiTabs } from "../components/AsciiTabs";
 import { AsciiTerminal } from "../components/AsciiTerminal";
@@ -191,4 +195,62 @@ test("AsciiTabs moves keyboard focus with the selected tab", async () => {
     expect(tab).toHaveFocus();
     expect(tab).toHaveAttribute("aria-selected", "true");
   }
+});
+
+test("AsciiCommandPalette filters as you type and keeps the highlighted command", async () => {
+  const selected: string[] = [];
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    const [, redraw] = useState(0);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>open</button>
+        <button type="button" onClick={() => redraw((count) => count + 1)}>redraw</button>
+        <AsciiCommandPalette
+          open={open}
+          onClose={() => setOpen(false)}
+          onSelect={(key) => selected.push(key)}
+          items={[{ key: "deploy", label: "Deploy" }, { key: "scale", label: "Scale Service" }, { key: "logs", label: "View Logs" }]}
+        />
+      </>
+    );
+  }
+  render(<Harness />);
+  await userEvent.click(screen.getByText("open"));
+  await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+  await userEvent.keyboard("scale");
+  expect(screen.getByRole("combobox")).toHaveValue("scale");
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+  await userEvent.clear(screen.getByRole("combobox"));
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  expect(screen.getByRole("option", { name: /View Logs/ })).toHaveAttribute("aria-selected", "true");
+  fireEvent.click(screen.getByText("redraw"));
+  expect(screen.getByRole("combobox")).toHaveFocus();
+  expect(screen.getByRole("option", { name: /View Logs/ })).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("{Enter}");
+  expect(selected).toEqual(["logs"]);
+  await userEvent.click(screen.getByText("open"));
+  expect(screen.getByRole("combobox")).toHaveValue("");
+  expect(screen.getAllByRole("option")[0]).toHaveAttribute("aria-selected", "true");
+});
+
+test("menus move the highlighted item with the arrow keys", async () => {
+  const items = ["One", "Two", "Three"].map((label) => ({ key: label, label }));
+  const dropdown = render(<AsciiDropdownMenu trigger="Menu" items={items} onSelect={() => {}} />);
+  await userEvent.click(screen.getByRole("button"));
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  expect(screen.getByRole("menuitem", { name: /Three/ }).className).toMatch(/active/);
+  dropdown.unmount();
+  render(<AsciiContextMenu items={items} onSelect={() => {}}><span>area</span></AsciiContextMenu>);
+  fireEvent.contextMenu(screen.getByText("area"));
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  expect(screen.getByRole("menuitem", { name: /Three/ }).className).toMatch(/active/);
+});
+
+test("AsciiSelect draws its three lines at the same width", async () => {
+  render(<AsciiSelect width={24} value="production" options={[{ value: "production", label: "production" }]} />);
+  const widths = () => screen.getByRole("button").textContent!.split("\n").map((line) => line.length);
+  expect(widths()).toEqual([24, 24, 24]);
+  await userEvent.click(screen.getByRole("button"));
+  expect(widths()).toEqual([24, 24, 24]);
 });

@@ -155,7 +155,7 @@ export function AsciiSelect({
   };
 
   const arrow = open ? "^" : "v";
-  const triggerLine = b.v + pad(` ${displayText}`, inner - 2) + ` ${arrow} ` + b.v;
+  const triggerLine = b.v + pad(` ${displayText}`, inner - 3) + ` ${arrow} ` + b.v;
   const activeId = open && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined;
 
   return (

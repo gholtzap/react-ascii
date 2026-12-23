@@ -65,12 +65,13 @@ export function AsciiContextMenu({
 
   useEffect(() => {
     if (open) reset(0);
-  }, [open, reset]);
-
-  useEffect(() => {
-    if (!open) return;
-    menuRef.current?.focus();
   }, [open]);
+
+  // The browser cannot focus the menu until it has a position and is visible.
+  const visible = open && floatingStyle.visibility === "visible";
+  useEffect(() => {
+    if (visible) menuRef.current?.focus();
+  }, [visible]);
 
   useDismissableLayer({
     open,
