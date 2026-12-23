@@ -210,13 +210,12 @@ export function AsciiCommandPalette({
   useEffect(() => {
     if (!open) return;
     setQuery("");
-    reset(0);
-  }, [open, reset]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     reset(0);
-  }, [open, query, reset, sections]);
+  }, [open, query]);
 
   const selectItem = (item: AsciiCommandItem) => {
     setRecentKeys((currentKeys) => [
