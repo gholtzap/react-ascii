@@ -53,7 +53,7 @@ export function AsciiTabs({
   const activeTab = tabs.find((t) => t.key === activeKey);
   const activeIndex = tabs.findIndex((t) => t.key === activeKey);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     let newIndex = activeIndex;
 
     switch (e.key) {
@@ -78,6 +78,7 @@ export function AsciiTabs({
     }
 
     onTabChange(tabs[newIndex].key);
+    e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]")[newIndex]?.focus();
   };
 
   return (

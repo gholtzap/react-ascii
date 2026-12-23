@@ -324,6 +324,10 @@ function Dashboard() {
               queueRollback(`Action: ${itemKey}`);
               return;
             }
+            if (itemKey === "compact" || itemKey === "expanded") {
+              setViewMode(itemKey);
+              return;
+            }
             sonner.toast(`Action: ${itemKey}`, "info");
           }}
         />
