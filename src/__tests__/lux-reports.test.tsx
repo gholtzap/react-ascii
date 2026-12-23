@@ -10,6 +10,7 @@ import { AsciiDatePicker } from "../components/AsciiDatePicker";
 import { AsciiInputOTP } from "../components/AsciiInputOTP";
 import { AsciiMenubar } from "../components/AsciiMenubar";
 import { AsciiTable } from "../components/AsciiTable";
+import { AsciiTabs } from "../components/AsciiTabs";
 import { AsciiTerminal } from "../components/AsciiTerminal";
 
 describe("AsciiInputOTP", () => {
@@ -174,4 +175,20 @@ test("AsciiCombobox lists its options on consecutive lines", async () => {
   const between = Array.from(list.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent === "\n");
   expect(screen.getAllByRole("option")).toHaveLength(2);
   expect(between).toHaveLength(0);
+});
+
+test("AsciiTabs moves keyboard focus with the selected tab", async () => {
+  function Harness() {
+    const [active, setActive] = useState("a");
+    const tabs = ["a", "b", "c"].map((key) => ({ key, label: `Tab ${key}`, content: `Panel ${key}` }));
+    return <AsciiTabs tabs={tabs} activeKey={active} onTabChange={setActive} />;
+  }
+  render(<Harness />);
+  await userEvent.click(screen.getByRole("tab", { name: /Tab a/ }));
+  for (const [key, label] of [["{ArrowRight}", "b"], ["{ArrowRight}", "c"], ["{ArrowRight}", "a"], ["{ArrowLeft}", "c"], ["{Home}", "a"], ["{End}", "c"]]) {
+    await userEvent.keyboard(key);
+    const tab = screen.getByRole("tab", { name: new RegExp(`Tab ${label}`) });
+    expect(tab).toHaveFocus();
+    expect(tab).toHaveAttribute("aria-selected", "true");
+  }
 });
