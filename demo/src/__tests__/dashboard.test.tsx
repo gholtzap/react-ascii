@@ -19,6 +19,16 @@ describe("Dashboard", () => {
     expect(screen.getByText("No services match")).toBeInTheDocument();
   });
 
+  test("the error rate is called stable only when it has not changed", () => {
+    const card = () => screen.getByText(/Error Rate/).closest(".ascii-stat")!.textContent!;
+    expect(card()).toContain("0% stable");
+    for (const environment of ["staging", "development"]) {
+      fireEvent.click(screen.getByText(/production|staging/, { selector: "[aria-haspopup=listbox]" }));
+      fireEvent.click(screen.getByRole("option", { name: new RegExp(environment) }));
+      expect(card()).toMatch(/▲ \+[\d.]+% from last hour/);
+    }
+  });
+
   test("the shortcuts listed at the bottom work, except while typing", () => {
     expect(document.querySelector(".dash-kbd-hints")).not.toHaveTextContent(/refresh|help/);
     fireEvent.keyDown(screen.getByPlaceholderText("search..."), { key: "d" });

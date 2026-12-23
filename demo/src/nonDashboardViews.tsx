@@ -1832,7 +1832,7 @@ function AnimationsShowcase() {
             <AsciiGauge key={gaugeVal} value={gaugeVal} label="CPU" width={28} animate />
           </div>
           <div className="blue">
-            <AsciiGauge key={`m-${gaugeVal}`} value={gaugeVal + 30} label="Memory" width={28} animate border="double" />
+            <AsciiGauge key={`m-${gaugeVal}`} value={Math.min(100, gaugeVal + 30)} label="Memory" width={28} animate border="double" />
           </div>
           <div>
             <AsciiButton label="Randomize" border="single" animate onClick={() => setGaugeVal(Math.floor(Math.random() * 90) + 5)} />
