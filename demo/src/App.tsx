@@ -216,10 +216,12 @@ const DASHBOARD_DEPLOY_CONFIG = "Strategy: rolling\nMax surge: 1\nMax unavail: 0
 const DASHBOARD_ENDPOINTS_PER_PAGE = 3;
 
 function DashboardDeploymentSection({
+  autoRefresh,
   resetToken,
   onOpenDeploy,
   onRollback,
 }: {
+  autoRefresh: boolean;
   resetToken: number;
   onOpenDeploy: () => void;
   onRollback: () => void;
@@ -232,10 +234,10 @@ function DashboardDeploymentSection({
   }, [resetToken]);
 
   useEffect(() => {
-    if (deployProgress >= 100) return;
+    if (!autoRefresh || deployProgress >= 100) return;
     const timer = setTimeout(() => setDeployProgress((current) => Math.min(100, current + 1)), 600);
     return () => clearTimeout(timer);
-  }, [deployProgress]);
+  }, [autoRefresh, deployProgress]);
 
   return (
     <div className="dash-deploy-section">
@@ -449,6 +451,7 @@ function Dashboard() {
       )}
 
       <DashboardDeploymentSection
+        autoRefresh={autoRefresh}
         resetToken={deployResetToken}
         onOpenDeploy={openDeployModal}
         onRollback={() => queueRollback("Rolling back...")}

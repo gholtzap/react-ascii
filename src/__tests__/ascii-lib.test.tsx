@@ -700,4 +700,16 @@ describe("ascii-lib", () => {
     fireEvent.keyDown(rootNode, { key: "ArrowRight" });
     expect(screen.getByRole("treeitem", { name: /AsciiTree\.tsx/ })).toBeInTheDocument();
   });
+
+  test("keeps every carousel row the same width", () => {
+    for (const width of [24, 50]) {
+      const { container, unmount } = render(
+        <AsciiCarousel width={width} height={2} items={[{ key: "a", content: "One" }, { key: "b", content: "Two" }, { key: "c", content: "Three" }]} />,
+      );
+      const rows = Array.from(container.querySelectorAll(".ascii-carousel > div"), (row) => row.textContent ?? "").join("\n").split("\n");
+      expect(rows).toHaveLength(6);
+      expect(rows.map((row) => Array.from(row).length)).toEqual(rows.map(() => width));
+      unmount();
+    }
+  });
 });

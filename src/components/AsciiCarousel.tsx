@@ -131,7 +131,7 @@ export function AsciiCarousel({
         <button type="button" className="ascii-carousel-nav" onClick={prev} aria-label="Previous slide">
           {"<"}
         </button>
-        <span>{pad(` ${dots} `, inner - 4, "center")}</span>
+        <span>{pad(` ${dots} `, inner - 2, "center")}</span>
         <button type="button" className="ascii-carousel-nav" onClick={next} aria-label="Next slide">
           {">"}
         </button>
